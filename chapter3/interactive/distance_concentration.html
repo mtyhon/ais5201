@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance Concentration Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#E8EBF1;
+  --surface:#FBFCFE;
+  --surface-2:#F0F3F8;
+  --ink:#141822;
+  --ink-2:#4E5768;
+  --ink-3:#79839A;
+  --line:#C9D0DE;
+  --line-soft:#DDE2EC;
+  --accent:#2F6FAF;
+  --accent-soft:#DCE9F6;
+  --seq-1:#3E87CC;
+  --seq-2:#9EC2E6;
+  --seq-3:#E0A13A;
+  --seq-4:#BE4A3B;
+  --grid:#D6DCE8;
+  --good:#2E7D5B;
+  --warn:#B4762A;
+  --shadow:0 1px 2px rgba(20,24,34,.06), 0 8px 24px -16px rgba(20,24,34,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0E14;
+    --surface:#131824;
+    --surface-2:#1A2130;
+    --ink:#E6EAF3;
+    --ink-2:#9CA7BC;
+    --ink-3:#77839A;
+    --line:#26304180;
+    --line-soft:#222B3A;
+    --accent:#74B4EF;
+    --accent-soft:#16273A;
+    --seq-1:#5AA7E8;
+    --seq-2:#B6D2EE;
+    --seq-3:#EFB44E;
+    --seq-4:#DB6150;
+    --grid:#232C3C;
+    --good:#5FBF93;
+    --warn:#D9A253;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B0E14;
+  --surface:#131824;
+  --surface-2:#1A2130;
+  --ink:#E6EAF3;
+  --ink-2:#9CA7BC;
+  --ink-3:#77839A;
+  --line:#26304180;
+  --line-soft:#222B3A;
+  --accent:#74B4EF;
+  --accent-soft:#16273A;
+  --seq-1:#5AA7E8;
+  --seq-2:#B6D2EE;
+  --seq-3:#EFB44E;
+  --seq-4:#DB6150;
+  --grid:#232C3C;
+  --good:#5FBF93;
+  --warn:#D9A253;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:36px 64px}
+h1,h2,h3{font-family:Spectral,Georgia,"Times New Roman",serif;font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.12;letter-spacing:-.015em}
+h2{font-size:22px;line-height:1.25}
+h3{font-size:16px;line-height:1.3}
+p{margin:0}
+a{color:var(--accent)}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+header.masthead{display:flex;flex-direction:column;gap:14px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.lede{max-width:66ch;color:var(--ink-2);font-size:16.5px}
+.lede strong{color:var(--ink);font-weight:600}
+
+/* ---------- console ---------- */
+.console{
+  margin-top:26px;background:var(--surface);border:1px solid var(--line-soft);
+  border-radius:4px;box-shadow:var(--shadow);overflow:hidden;
+}
+.dim-bay{padding:20px 22px 18px;border-bottom:1px solid var(--line-soft)}
+.dim-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.dim-readout{display:flex;align-items:baseline;gap:10px}
+.dim-readout .value{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;
+  font-size:44px;font-weight:500;line-height:1;color:var(--ink);
+  border-bottom:3px solid var(--dimhue,var(--accent));padding-bottom:3px;
+}
+.dim-readout .unit{font-size:13px;color:var(--ink-3)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;background:transparent;margin:16px 0 6px;height:22px;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--seq-1),var(--seq-2),var(--seq-3),var(--seq-4));
+}
+input[type=range]::-moz-range-track{
+  height:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--seq-1),var(--seq-2),var(--seq-3),var(--seq-4));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--surface);border:2.5px solid var(--ink);margin-top:-6px;cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;background:var(--surface);
+  border:2.5px solid var(--ink);cursor:pointer;
+}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.scale-ticks{
+  display:flex;justify-content:space-between;font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11px;color:var(--ink-3);
+}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 26px;padding:18px 22px 20px;background:var(--surface-2)}
+.field{display:flex;flex-direction:column;gap:7px}
+.field > label, .field > span.lbl{font-size:12px;letter-spacing:.03em;color:var(--ink-2);font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{
+  font:inherit;font-size:12.5px;padding:5px 11px;border-radius:3px;cursor:pointer;
+  background:var(--surface);color:var(--ink-2);border:1px solid var(--line);
+}
+.seg button:hover{color:var(--ink);border-color:var(--ink-3)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row-inline{display:flex;align-items:center;gap:12px}
+.row-inline input[type=range]{margin:0}
+.row-inline .mono{font-size:13px;color:var(--ink-2);min-width:4ch;text-align:right}
+.ghost{
+  font:inherit;font-size:12.5px;padding:6px 12px;border-radius:3px;cursor:pointer;align-self:flex-start;
+  background:transparent;color:var(--accent);border:1px solid var(--accent);
+}
+.ghost:hover{background:var(--accent-soft)}
+.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.regime{font-size:12.5px;color:var(--ink-2);padding:0 22px 16px;background:var(--surface-2);margin:0}
+.regime b{color:var(--ink);font-weight:600}
+
+/* ---------- stat strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;margin-top:28px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:4px;overflow:hidden}
+.stat{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.stat .k{font-size:12px;color:var(--ink-2)}
+.stat .v{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:27px;line-height:1.1;font-weight:500}
+.stat .n{font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- panels ---------- */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;margin-top:24px}
+.panel{background:var(--surface);border:1px solid var(--line-soft);border-radius:4px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.panel .q{color:var(--ink-2);font-size:13.5px;max-width:56ch}
+.plot{position:relative;width:100%;aspect-ratio:16/9;max-width:100%}
+.plot canvas{width:100%;height:100%;display:block}
+.note{font-size:12.5px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.note b{color:var(--ink);font-weight:600}
+
+/* ---------- prose ---------- */
+.prose{margin-top:44px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:34px;align-items:start}
+.prose p{max-width:64ch;color:var(--ink-2);margin-top:12px}
+.prose h2 + p{margin-top:14px}
+.aside{background:var(--surface);border:1px solid var(--line-soft);border-radius:4px;padding:18px 20px}
+.aside h3{margin-bottom:10px}
+dl.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px}
+dl.facts dt{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+dl.facts dd{margin:0;color:var(--ink-2)}
+.refs{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+.refs ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+@media (max-width:760px){
+  .prose{grid-template-columns:1fr}
+  .dim-readout .value{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <span class="eyebrow">AIS 5201 · AI in Astrophysics · Chapter 3 supplement</span>
+  <h1>Distance Concentration Lab</h1>
+  <p class="lede">Nearly every method we use on catalogue data &mdash; <em>k</em>-nearest neighbours, kernel density estimates, DBSCAN, <em>t</em>-SNE and UMAP &mdash; assumes that &ldquo;near&rdquo; means something. Sample points at random in <strong>d</strong> dimensions and that assumption quietly fails: all pairs end up roughly equidistant, every point sits on the boundary, and any two directions are nearly orthogonal. Move the dimension slider and watch each of those statements become true.</p>
+</header>
+
+<section class="console" aria-label="Experiment controls">
+  <div class="dim-bay">
+    <div class="dim-head">
+      <label for="dimRange" class="eyebrow">Ambient dimension</label>
+      <div class="dim-readout">
+        <span class="value mono" id="dimValue">10</span>
+        <span class="unit">coordinates per point</span>
+      </div>
+    </div>
+    <input id="dimRange" type="range" min="0" max="27" step="1" value="9" aria-describedby="dimValue">
+    <div class="scale-ticks mono"><span>1</span><span>10</span><span>100</span><span>1000</span></div>
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <span class="lbl" id="lbl-dist">Point distribution</span>
+      <div class="seg" role="group" aria-labelledby="lbl-dist" id="distSeg">
+        <button type="button" data-v="uniform" aria-pressed="true">Uniform cube</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian</button>
+        <button type="button" data-v="clusters" aria-pressed="false">2 clusters + noise</button>
+        <button type="button" data-v="manifold" aria-pressed="false">3-D manifold</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl" id="lbl-metric">Metric</span>
+      <div class="seg" role="group" aria-labelledby="lbl-metric" id="metricSeg">
+        <button type="button" data-v="l2" aria-pressed="true">Euclidean L²</button>
+        <button type="button" data-v="l1" aria-pressed="false">Manhattan L¹</button>
+        <button type="button" data-v="linf" aria-pressed="false">Chebyshev L<sup>∞</sup></button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="nRange">Sample size <span class="mono" id="nValue">400</span> points</label>
+      <div class="row-inline">
+        <input id="nRange" type="range" min="100" max="1200" step="50" value="400">
+      </div>
+      <button class="ghost" type="button" id="resample">Draw a new sample</button>
+    </div>
+  </div>
+  <p class="regime" id="regimeNote"></p>
+</section>
+
+<section class="stats" aria-label="Live statistics">
+  <div class="stat">
+    <span class="k">Relative spread of pairwise distances</span>
+    <span class="v" id="statSpread">—</span>
+    <span class="n">σ ⁄ μ · smaller means less contrast</span>
+  </div>
+  <div class="stat">
+    <span class="k">Relative contrast, farthest vs nearest</span>
+    <span class="v" id="statContrast">—</span>
+    <span class="n">(d<sub>max</sub> − d<sub>min</sub>) ⁄ d<sub>min</sub> · → 0 kills <em>k</em>NN</span>
+  </div>
+  <div class="stat">
+    <span class="k">Typical angle between two points</span>
+    <span class="v" id="statAngle">—</span>
+    <span class="n">median ∠ about the centroid · → 90°</span>
+  </div>
+  <div class="stat">
+    <span class="k">Cube edge needed to capture 1% of data</span>
+    <span class="v" id="statEdge">—</span>
+    <span class="n">0.01<sup>1/d</sup> of the full range per axis</span>
+  </div>
+</section>
+
+<section class="panels">
+  <article class="panel">
+    <span class="eyebrow">Experiment 1 · pairwise distances</span>
+    <h2>Everything is the same distance away</h2>
+    <p class="q">Histogram of distances between random pairs of points, at the current dimension. Watch the distribution detach from zero and tighten into a narrow spike: in high <em>d</em> a &ldquo;typical&rdquo; distance exists and almost nothing deviates from it.</p>
+    <div class="plot"><canvas id="cvHist" role="img" aria-label="Histogram of pairwise distances"></canvas></div>
+    <p class="note" id="noteHist"></p>
+  </article>
+
+  <article class="panel">
+    <span class="eyebrow">Experiment 2 · nearest vs farthest</span>
+    <h2>The nearest neighbour stops being special</h2>
+    <p class="q">For each query point we measure its nearest and farthest neighbour, then track how much they differ as dimension grows. For unstructured data both curves decay as <span class="mono">d<sup>−1/2</sup></span> — the dashed guide.</p>
+    <div class="plot"><canvas id="cvCurve" role="img" aria-label="Relative contrast and relative spread versus dimension"></canvas></div>
+    <p class="note" id="noteCurve"></p>
+  </article>
+
+  <article class="panel">
+    <span class="eyebrow">Experiment 3 · where the volume lives</span>
+    <h2>A local neighbourhood is no longer local</h2>
+    <p class="q">To capture a fixed fraction <em>p</em> of a uniformly filled cube, a neighbourhood must span <span class="mono">p<sup>1/d</sup></span> of the range on <em>every</em> axis. By <em>d</em> = 20 a &ldquo;1% neighbourhood&rdquo; already covers four fifths of each coordinate.</p>
+    <div class="plot"><canvas id="cvEdge" role="img" aria-label="Required neighbourhood edge length versus dimension"></canvas></div>
+    <p class="note" id="noteEdge"></p>
+  </article>
+
+  <article class="panel">
+    <span class="eyebrow">Experiment 4 · directions</span>
+    <h2>Any two vectors are nearly orthogonal</h2>
+    <p class="q">Cosine similarity between random points, taken as vectors from the sample centroid. The distribution collapses onto zero, which is why cosine distance also loses discrimination — and why a random projection preserves geometry so well.</p>
+    <div class="plot"><canvas id="cvCos" role="img" aria-label="Histogram of cosine similarity between random vectors"></canvas></div>
+    <p class="note" id="noteCos"></p>
+  </article>
+</section>
+
+<section class="prose">
+  <div>
+    <h2>What this means for astronomical data</h2>
+    <p>The pessimistic result is asymptotic and, importantly, it is a statement about <em>unstructured</em> data. Beyer et al. (1999) showed that once the ratio of farthest to nearest distance approaches one, the nearest-neighbour query is no longer meaningful; Aggarwal et al. (2001) showed the decay is slower for L¹ than for L², which you can reproduce with the metric control above.</p>
+    <p>Set the distribution to <strong>3-D manifold</strong> and sweep the dimension again. The ambient dimension climbs to 1000, but the contrast barely moves, because the points still live on a three-parameter surface. This is the situation we are actually in: an APOGEE spectrum has ~8500 flux bins, yet is generated by a handful of stellar labels; a <em>Gaia</em> XP source carries 110 coefficients that compress to a few astrophysical degrees of freedom. What governs distance behaviour is the <em>intrinsic</em> dimension, not the number of columns in your table.</p>
+    <p>The <strong>2 clusters + noise</strong> setting shows the failure mode you are most likely to create yourself. The class separation lives in two informative coordinates; every additional uninformative column is variance added to the distance and nothing added to the signal, so a perfectly separable structure dissolves into a single blob. Feature selection is not housekeeping — it is what keeps the metric alive.</p>
+  </div>
+  <aside class="aside">
+    <h3>Practical consequences</h3>
+    <dl class="facts">
+      <dt>kNN, DBSCAN</dt><dd>Reduce first (PCA, autoencoder, UMAP), then search. Tune ε on the reduced space, never on the raw catalogue.</dd>
+      <dt>Standardise</dt><dd>Distances are dominated by whichever column has the largest units. Scale before you measure.</dd>
+      <dt>Spectra</dt><dd>Prefer cosine or a continuum-normalised L¹ over raw L² across thousands of pixels.</dd>
+      <dt>Density</dt><dd>Kernel density estimation needs sample sizes exponential in <em>d</em>; treat any KDE above <em>d</em> ≈ 6 with suspicion.</dd>
+      <dt>Estimate d<sub>int</sub></dt><dd>Two-NN or MLE intrinsic-dimension estimators tell you which regime above you are actually in.</dd>
+    </dl>
+  </aside>
+</section>
+
+<div class="refs">
+  <span class="eyebrow">Sources</span>
+  <ul>
+    <li>Beyer, K., Goldstein, J., Ramakrishnan, R. &amp; Shaft, U. (1999). <em>When is “nearest neighbor” meaningful?</em> ICDT.</li>
+    <li>Aggarwal, C. C., Hinneburg, A. &amp; Keim, D. A. (2001). <em>On the surprising behavior of distance metrics in high dimensional space.</em> ICDT.</li>
+    <li>Hastie, T., Tibshirani, R. &amp; Friedman, J. (2009). <em>The Elements of Statistical Learning</em>, §2.5.</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const DIMS=[1,2,3,4,5,6,8,10,12,16,20,25,32,40,50,64,80,100,128,160,200,256,320,400,512,640,800,1000];
+const DMAX=DIMS[DIMS.length-1];
+const K=DIMS.length;
+
+const state={dimIdx:9,n:400,dist:"uniform",metric:"l2"};
+
+/* ---------- random numbers ---------- */
+let spare=null;
+function gauss(){
+  if(spare!==null){const s=spare;spare=null;return s;}
+  let u=0,v=0,s=0;
+  do{u=Math.random()*2-1;v=Math.random()*2-1;s=u*u+v*v;}while(s>=1||s===0);
+  const m=Math.sqrt(-2*Math.log(s)/s);
+  spare=v*m;return u*m;
+}
+
+/* ---------- data ---------- */
+let X=null,N=0;
+function generate(){
+  N=state.n;
+  X=new Float32Array(N*DMAX);
+  if(state.dist==="uniform"){
+    for(let i=0;i<X.length;i++)X[i]=Math.random();
+  }else if(state.dist==="gauss"){
+    for(let i=0;i<X.length;i++)X[i]=gauss();
+  }else if(state.dist==="clusters"){
+    const INF=2; // informative coordinates
+    for(let i=0;i<N;i++){
+      const lab=(i%2)?1:-1,o=i*DMAX;
+      for(let c=0;c<DMAX;c++){
+        X[o+c]=(c<INF)?(lab*1.6+0.45*gauss()):gauss();
+      }
+    }
+  }else{ // intrinsically 3-dimensional
+    const k=3,A=new Float32Array(k*DMAX);
+    for(let i=0;i<A.length;i++)A[i]=gauss();
+    const z=new Float32Array(k);
+    for(let i=0;i<N;i++){
+      for(let t=0;t<k;t++)z[t]=gauss();
+      const o=i*DMAX;
+      for(let c=0;c<DMAX;c++){
+        let v=0;
+        for(let t=0;t<k;t++)v+=z[t]*A[t*DMAX+c];
+        X[o+c]=v/Math.sqrt(k)+0.06*gauss();
+      }
+    }
+  }
+}
+
+/* ---------- measurement ---------- */
+const P=2200,Q=36;
+let pairD=null,cosV=null,agg=null;
+
+function measure(){
+  const R=Math.min(N-1,240);
+  const metric=state.metric;
+  // centroid: angles are only meaningful once the cloud is centred
+  const mu=new Float64Array(DMAX);
+  for(let i=0;i<N;i++){const o=i*DMAX;for(let c=0;c<DMAX;c++)mu[c]+=X[o+c];}
+  for(let c=0;c<DMAX;c++)mu[c]/=N;
+  pairD=[];cosV=[];
+  for(let k=0;k<K;k++){pairD.push(new Float32Array(P));cosV.push(new Float32Array(P));}
+
+  for(let p=0;p<P;p++){
+    const i=(Math.random()*N)|0;
+    let j=(Math.random()*N)|0;
+    if(j===i)j=(j+1)%N;
+    const oi=i*DMAX,oj=j*DMAX;
+    let acc=0,dot=0,na=0,nb=0,k=0;
+    for(let c=0;c<DMAX;c++){
+      const a=X[oi+c],b=X[oj+c],df=a-b,ca=a-mu[c],cb=b-mu[c];
+      if(metric==="l2")acc+=df*df;
+      else if(metric==="l1")acc+=df<0?-df:df;
+      else{const ad=df<0?-df:df;if(ad>acc)acc=ad;}
+      dot+=ca*cb;na+=ca*ca;nb+=cb*cb;
+      if(c+1===DIMS[k]){
+        pairD[k][p]=(metric==="l2")?Math.sqrt(acc):acc;
+        const den=Math.sqrt(na*nb);
+        cosV[k][p]=den>0?dot/den:0;
+        k++;
+      }
+    }
+  }
+
+  const near=[],far=[];
+  for(let k=0;k<K;k++){near.push(new Float32Array(Q));far.push(new Float32Array(Q));}
+  const tMin=new Float64Array(K),tMax=new Float64Array(K);
+  for(let q=0;q<Q;q++){
+    const i=(Math.random()*N)|0,oi=i*DMAX;
+    tMin.fill(Infinity);tMax.fill(0);
+    for(let r=0;r<R;r++){
+      let j=(i+1+r)%N;
+      const oj=j*DMAX;
+      let acc=0,k=0;
+      for(let c=0;c<DMAX;c++){
+        const df=X[oi+c]-X[oj+c];
+        if(metric==="l2")acc+=df*df;
+        else if(metric==="l1")acc+=df<0?-df:df;
+        else{const ad=df<0?-df:df;if(ad>acc)acc=ad;}
+        if(c+1===DIMS[k]){
+          const dv=(metric==="l2")?Math.sqrt(acc):acc;
+          if(dv<tMin[k])tMin[k]=dv;
+          if(dv>tMax[k])tMax[k]=dv;
+          k++;
+        }
+      }
+    }
+    for(let k=0;k<K;k++){near[k][q]=tMin[k];far[k][q]=tMax[k];}
+  }
+
+  agg=[];
+  for(let k=0;k<K;k++){
+    const a=pairD[k];
+    let s=0,s2=0,mn=Infinity,mx=0;
+    for(let p=0;p<P;p++){const v=a[p];s+=v;s2+=v*v;if(v<mn)mn=v;if(v>mx)mx=v;}
+    const mean=s/P,varr=Math.max(s2/P-mean*mean,0),sd=Math.sqrt(varr);
+    let cs=0,cn=0,nm=0,fm=0;
+    for(let q=0;q<Q;q++){
+      const nv=near[k][q],fv=far[k][q];
+      nm+=nv;fm+=fv;
+      if(nv>1e-12){cs+=(fv-nv)/nv;cn++;}
+    }
+    const absCos=Array.from(cosV[k],Math.abs).sort((x,y)=>x-y);
+    agg.push({
+      mean:mean,sd:sd,min:mn,max:mx,
+      rel:mean>0?sd/mean:0,
+      contrast:cn?cs/cn:0,
+      near:nm/Q,far:fm/Q,
+      medAbsCos:absCos[absCos.length>>1]
+    });
+  }
+}
+
+/* ---------- geometry (exact) ---------- */
+const LG_C=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+function logGamma(x){
+  let y=x,tmp=x+5.5;
+  tmp-=(x+0.5)*Math.log(tmp);
+  let ser=1.000000000190015;
+  for(let j=0;j<6;j++)ser+=LG_C[j]/++y;
+  return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function logBallFraction(d){ // log10 of V(inscribed ball)/V(unit cube)
+  const ln=(d/2)*Math.log(Math.PI)-logGamma(d/2+1)-d*Math.log(2);
+  return ln/Math.LN10;
+}
+
+/* ---------- colour ---------- */
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function hex2rgb(h){
+  h=h.replace("#","");
+  if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+}
+function mix(a,b,t){
+  const A=hex2rgb(a),B=hex2rgb(b);
+  return "rgb("+Math.round(A[0]+(B[0]-A[0])*t)+","+Math.round(A[1]+(B[1]-A[1])*t)+","+Math.round(A[2]+(B[2]-A[2])*t)+")";
+}
+function dimColor(d){
+  const t=Math.log(d)/Math.log(DMAX);
+  const s=[cssv("--seq-1"),cssv("--seq-2"),cssv("--seq-3"),cssv("--seq-4")];
+  const x=Math.min(Math.max(t,0),1)*3,i=Math.min(Math.floor(x),2);
+  return mix(s[i],s[i+1],x-i);
+}
+
+/* ---------- canvas helpers ---------- */
+function fit(cv){
+  const r=cv.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(r.width,10),h=Math.max(r.height,10);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+function fonts(ctx,size,weight){
+  ctx.font=(weight||400)+" "+size+'px "IBM Plex Mono",ui-monospace,monospace';
+}
+function axes(ctx,L,ink,line){
+  ctx.strokeStyle=line;ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(L.x,L.y);ctx.lineTo(L.x,L.y+L.h);ctx.lineTo(L.x+L.w,L.y+L.h);
+  ctx.stroke();
+}
+function fmt(v){
+  if(!isFinite(v))return "—";
+  if(v===0)return "0";
+  const a=Math.abs(v);
+  if(a>=100)return v.toFixed(0);
+  if(a>=10)return v.toFixed(1);
+  if(a>=1)return v.toFixed(2);
+  if(a>=0.01)return v.toFixed(3);
+  return v.toExponential(1);
+}
+
+/* ---------- plot: distance histogram ---------- */
+function drawHist(cv,values,color,opts){
+  const F=fit(cv),ctx=F.ctx;
+  const ink=cssv("--ink"),ink2=cssv("--ink-2"),line=cssv("--line"),grid=cssv("--grid");
+  const L={x:46,y:12,w:F.w-60,h:F.h-50};
+  let lo=(opts.lo===undefined)?0:opts.lo,hi=opts.hi;
+  if(hi===undefined){hi=lo;for(let i=0;i<values.length;i++)if(values[i]>hi)hi=values[i];hi=lo+(hi-lo)*1.06;}
+  if(!(hi>lo))hi=lo+1;
+  const nb=42,bins=new Float64Array(nb);
+  for(let i=0;i<values.length;i++){
+    let b=Math.floor((values[i]-lo)/(hi-lo)*nb);
+    if(b<0)b=0;if(b>=nb)b=nb-1;
+    bins[b]++;
+  }
+  let mx=0;for(let b=0;b<nb;b++)if(bins[b]>mx)mx=bins[b];
+  if(mx===0)mx=1;
+  const X0=v=>L.x+(v-lo)/(hi-lo)*L.w;
+
+  ctx.strokeStyle=grid;ctx.lineWidth=1;
+  for(let g=1;g<=3;g++){
+    const y=L.y+L.h-(g/4)*L.h;
+    ctx.beginPath();ctx.moveTo(L.x,y);ctx.lineTo(L.x+L.w,y);ctx.stroke();
+  }
+  const bw=L.w/nb;
+  ctx.fillStyle=color;
+  for(let b=0;b<nb;b++){
+    if(!bins[b])continue;
+    const h=bins[b]/mx*L.h;
+    ctx.globalAlpha=0.85;
+    ctx.fillRect(L.x+b*bw+0.5,L.y+L.h-h,Math.max(bw-1,1),h);
+  }
+  ctx.globalAlpha=1;
+  if(opts.mean!==undefined){
+    const xm=X0(opts.mean);
+    ctx.strokeStyle=ink;ctx.lineWidth=1.5;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(xm,L.y-2);ctx.lineTo(xm,L.y+L.h);ctx.stroke();
+    ctx.setLineDash([]);
+    fonts(ctx,10.5,500);ctx.fillStyle=ink;ctx.textAlign="center";
+    ctx.fillText(opts.meanLabel||"mean",Math.min(Math.max(xm,L.x+22),L.x+L.w-22),L.y+9);
+  }
+  axes(ctx,L,ink,line);
+  fonts(ctx,10.5,400);ctx.fillStyle=ink2;ctx.textAlign="center";ctx.textBaseline="top";
+  for(let t=0;t<=4;t++){
+    const v=lo+(hi-lo)*t/4;
+    ctx.fillText(fmt(v),L.x+L.w*t/4,L.y+L.h+6);
+  }
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.fillText("count",L.x-6,L.y+L.h/2);
+  ctx.textAlign="center";ctx.textBaseline="top";
+  ctx.fillText(opts.xlabel||"",L.x+L.w/2,L.y+L.h+20);
+}
+
+/* ---------- plot: contrast curves ---------- */
+function drawCurve(cv){
+  const F=fit(cv),ctx=F.ctx;
+  const ink=cssv("--ink"),ink2=cssv("--ink-2"),ink3=cssv("--ink-3"),line=cssv("--line"),grid=cssv("--grid");
+  const L={x:46,y:12,w:F.w-60,h:F.h-50};
+  const yLo=-3,yHi=2; // log10
+  const xOf=d=>L.x+Math.log10(d)/Math.log10(DMAX)*L.w;
+  const yOf=v=>{
+    const l=Math.log10(Math.max(v,1e-4));
+    return L.y+L.h-(Math.min(Math.max(l,yLo),yHi)-yLo)/(yHi-yLo)*L.h;
+  };
+  ctx.strokeStyle=grid;ctx.lineWidth=1;
+  fonts(ctx,10,400);ctx.fillStyle=ink3;ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let e=yLo;e<=yHi;e++){
+    const y=yOf(Math.pow(10,e));
+    ctx.beginPath();ctx.moveTo(L.x,y);ctx.lineTo(L.x+L.w,y);ctx.stroke();
+    ctx.fillText("10"+(e<0?"⁻":"")+Math.abs(e),L.x-6,y);
+  }
+  // d^-1/2 guide, anchored at the d=2 contrast
+  const anchor=agg[1].contrast>0?agg[1].contrast:1;
+  ctx.strokeStyle=ink3;ctx.setLineDash([5,4]);ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let k=1;k<K;k++){
+    const v=anchor*Math.sqrt(2/DIMS[k]);
+    const x=xOf(DIMS[k]),y=yOf(v);
+    k===1?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();ctx.setLineDash([]);
+  fonts(ctx,10.5,500);ctx.fillStyle=ink3;ctx.textAlign="left";ctx.textBaseline="bottom";
+  ctx.fillText("∝ d⁻¹ᐟ²",xOf(DIMS[K-6]),yOf(anchor*Math.sqrt(2/DIMS[K-6]))-5);
+
+  function series(get,color,width,label,labelIdx){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+    for(let k=0;k<K;k++){
+      const x=xOf(DIMS[k]),y=yOf(get(agg[k]));
+      k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    fonts(ctx,11,500);ctx.fillStyle=color;ctx.textAlign="left";ctx.textBaseline="bottom";
+    ctx.fillText(label,xOf(DIMS[labelIdx])+4,yOf(get(agg[labelIdx]))-6);
+  }
+  series(a=>a.contrast,cssv("--seq-4"),2,"relative contrast",2);
+  series(a=>a.rel,cssv("--seq-1"),2,"σ ⁄ μ",7);
+
+  const d=DIMS[state.dimIdx],a=agg[state.dimIdx];
+  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(xOf(d),L.y);ctx.lineTo(xOf(d),L.y+L.h);ctx.stroke();
+  ctx.setLineDash([]);
+  [[a.contrast,cssv("--seq-4")],[a.rel,cssv("--seq-1")]].forEach(function(pair){
+    ctx.fillStyle=pair[1];ctx.beginPath();
+    ctx.arc(xOf(d),yOf(pair[0]),4.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=cssv("--surface");ctx.lineWidth=1.5;ctx.stroke();
+  });
+
+  axes(ctx,L,ink,line);
+  fonts(ctx,10.5,400);ctx.fillStyle=ink2;ctx.textAlign="center";ctx.textBaseline="top";
+  [1,10,100,1000].forEach(function(t){ctx.fillText(String(t),xOf(t),L.y+L.h+6);});
+  ctx.fillText("dimension d",L.x+L.w/2,L.y+L.h+20);
+}
+
+/* ---------- plot: neighbourhood edge ---------- */
+function drawEdge(cv){
+  const F=fit(cv),ctx=F.ctx;
+  const ink=cssv("--ink"),ink2=cssv("--ink-2"),ink3=cssv("--ink-3"),line=cssv("--line"),grid=cssv("--grid");
+  const L={x:46,y:12,w:F.w-60,h:F.h-50};
+  const xOf=d=>L.x+Math.log10(d)/Math.log10(DMAX)*L.w;
+  const yOf=v=>L.y+L.h-v*L.h;
+  ctx.strokeStyle=grid;ctx.lineWidth=1;
+  fonts(ctx,10,400);ctx.fillStyle=ink3;ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let g=0;g<=5;g++){
+    const v=g/5,y=yOf(v);
+    ctx.beginPath();ctx.moveTo(L.x,y);ctx.lineTo(L.x+L.w,y);ctx.stroke();
+    ctx.fillText((v*100).toFixed(0)+"%",L.x-6,y);
+  }
+  const ps=[[0.001,cssv("--seq-1"),"p = 0.1%"],[0.01,cssv("--seq-3"),"p = 1%"],[0.1,cssv("--seq-4"),"p = 10%"]];
+  ps.forEach(function(s){
+    ctx.strokeStyle=s[1];ctx.lineWidth=2;ctx.beginPath();
+    for(let k=0;k<K;k++){
+      const x=xOf(DIMS[k]),y=yOf(Math.pow(s[0],1/DIMS[k]));
+      k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+  // legend, parked in the empty lower-right of the plot
+  fonts(ctx,10.5,500);ctx.textAlign="left";ctx.textBaseline="middle";
+  ps.forEach(function(s,i){
+    const ly=L.y+L.h-46+i*15,lx=L.x+L.w-88;
+    ctx.strokeStyle=s[1];ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+16,ly);ctx.stroke();
+    ctx.fillStyle=ink2;ctx.fillText(s[2],lx+22,ly);
+  });
+  const d=DIMS[state.dimIdx];
+  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(xOf(d),L.y);ctx.lineTo(xOf(d),L.y+L.h);ctx.stroke();
+  ctx.setLineDash([]);
+  ps.forEach(function(s){
+    ctx.fillStyle=s[1];ctx.beginPath();ctx.arc(xOf(d),yOf(Math.pow(s[0],1/d)),4.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=cssv("--surface");ctx.lineWidth=1.5;ctx.stroke();
+  });
+  axes(ctx,L,ink,line);
+  fonts(ctx,10.5,400);ctx.fillStyle=ink2;ctx.textAlign="center";ctx.textBaseline="top";
+  [1,10,100,1000].forEach(function(t){ctx.fillText(String(t),xOf(t),L.y+L.h+6);});
+  ctx.fillText("dimension d",L.x+L.w/2,L.y+L.h+20);
+  ctx.save();
+  ctx.translate(13,L.y+L.h/2);ctx.rotate(-Math.PI/2);
+  ctx.fillStyle=ink3;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("edge length per axis",0,0);
+  ctx.restore();
+}
+
+/* ---------- render ---------- */
+const el=id=>document.getElementById(id);
+function render(){
+  const d=DIMS[state.dimIdx],a=agg[state.dimIdx],col=dimColor(d);
+  document.documentElement.style.setProperty("--dimhue",col);
+  el("dimValue").textContent=d;
+  el("nValue").textContent=state.n;
+
+  el("statSpread").textContent=a.rel.toFixed(3);
+  el("statContrast").textContent=a.contrast<0.01?a.contrast.toFixed(4):a.contrast.toFixed(3);
+  el("statAngle").textContent=(Math.acos(Math.min(a.medAbsCos,1))*180/Math.PI).toFixed(1)+"°";
+  el("statEdge").textContent=(Math.pow(0.01,1/d)*100).toFixed(1)+"%";
+
+  drawHist(el("cvHist"),pairD[state.dimIdx],col,{
+    lo:0,mean:a.mean,meanLabel:"μ = "+fmt(a.mean),
+    xlabel:(state.metric==="l2"?"Euclidean":state.metric==="l1"?"Manhattan":"Chebyshev")+" distance between two points"
+  });
+  drawCurve(el("cvCurve"));
+  drawEdge(el("cvEdge"));
+  drawHist(el("cvCos"),cosV[state.dimIdx],col,{
+    lo:-1,hi:1,mean:0,meanLabel:"orthogonal",
+    xlabel:"cosine similarity about the centroid"
+  });
+
+  el("noteHist").innerHTML="At <b>d = "+d+"</b> the closest observed pair is <b>"+fmt(a.min)+
+    "</b> and the farthest <b>"+fmt(a.max)+"</b> — a spread of just <b>"+(100*a.rel).toFixed(1)+
+    "%</b> around the mean.";
+  el("noteCurve").innerHTML="Mean nearest-neighbour distance <b>"+fmt(a.near)+"</b> versus mean farthest <b>"+
+    fmt(a.far)+"</b>. The farthest point is only <b>"+(a.near>0?(a.far/a.near).toFixed(2):"—")+
+    "×</b> more distant than the nearest.";
+  const lb=logBallFraction(d);
+  el("noteEdge").innerHTML="The ball inscribed in the unit cube now holds <b>"+
+    (lb>-2?(Math.pow(10,lb)*100).toFixed(1)+"%":"10<sup>"+lb.toFixed(0)+"</sup>")+
+    "</b> of its volume: in high <em>d</em> essentially every point sits in a corner.";
+  el("noteCos").innerHTML="Median absolute cosine similarity <b>"+a.medAbsCos.toFixed(3)+
+    "</b> — two random points differ in direction by <b>"+
+    (Math.acos(Math.min(a.medAbsCos,1))*180/Math.PI).toFixed(1)+"°</b> on average.";
+
+  const regimes={
+    uniform:"<b>Uniform cube:</b> the textbook worst case — every coordinate is independent signal-free noise, so concentration sets in fastest.",
+    gauss:"<b>Gaussian:</b> points concentrate on a thin shell of radius √d; the same concentration appears, shifted by the heavier tails.",
+    clusters:"<b>2 clusters + noise:</b> the class separation lives in 2 informative coordinates. Every extra noise coordinate dilutes it — this is what irrelevant features do to your metric.",
+    manifold:"<b>3-D manifold:</b> ambient dimension grows but the data still lie on a 3-parameter surface. Contrast survives, because intrinsic dimension is what matters."
+  };
+  el("regimeNote").innerHTML=regimes[state.dist];
+}
+
+function recompute(){generate();measure();render();}
+
+/* ---------- events ---------- */
+el("dimRange").addEventListener("input",function(e){
+  state.dimIdx=parseInt(e.target.value,10);render();
+});
+let timer=null;
+function debounce(fn){clearTimeout(timer);timer=setTimeout(fn,110);}
+el("nRange").addEventListener("input",function(e){
+  state.n=parseInt(e.target.value,10);
+  el("nValue").textContent=state.n;
+  debounce(recompute);
+});
+function segment(id,key){
+  el(id).addEventListener("click",function(e){
+    const b=e.target.closest("button");
+    if(!b)return;
+    state[key]=b.dataset.v;
+    Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){
+      x.setAttribute("aria-pressed",String(x===b));
+    });
+    recompute();
+  });
+}
+segment("distSeg","dist");
+segment("metricSeg","metric");
+el("resample").addEventListener("click",recompute);
+
+let rafId=null;
+function scheduleRender(){
+  if(rafId)cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(function(){rafId=null;if(agg)render();});
+}
+if(window.ResizeObserver){
+  const ro=new ResizeObserver(scheduleRender);
+  ["cvHist","cvCurve","cvEdge","cvCos"].forEach(function(id){ro.observe(el(id));});
+}else{
+  window.addEventListener("resize",scheduleRender);
+}
+if(window.matchMedia){
+  const mq=window.matchMedia("(prefers-color-scheme: dark)");
+  (mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(scheduleRender);
+}
+new MutationObserver(scheduleRender).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleRender);
+
+recompute();
+})();
+</script>
+</body>
+</html>
